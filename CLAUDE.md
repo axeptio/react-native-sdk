@@ -21,7 +21,8 @@ Build every change as if it will be audited against OWASP and against the contro
 - **Least privilege:** new roles, IAM policies, API scopes and tokens get the minimum access that works. Widening one needs a reason in the PR.
 - **Change management:** do not bypass hooks, failing checks or required reviews on your own; if one blocks you, stop and ask.
 - **Audit trail:** a change that writes sensitive data or settings must leave a record of who changed what and when.
-- **Dependencies:** keep `yarn.lock` committed and in sync (`yarn install --immutable`), prefer maintained packages, and treat new HIGH/CRITICAL advisories as blockers.
+- **Dependencies:** keep `yarn.lock` committed and in sync (`yarn install --immutable`), prefer maintained packages, and treat new HIGH/CRITICAL advisories as blockers. If your change needs a dependency bump, put it in its own commit and mention it in the PR; do not upgrade unrelated packages.
+- **Keep this file current:** if your change makes a command, path, version or rule in this file wrong, fix the file in the same PR.
 - **Repo specifics:** Public npm package: never commit npm tokens (see `check_npm_token.yml`, `publish.yml`), customer project ids or consent strings, and never log consent payloads. `.beads/issues.jsonl` is tracked in this public repo, so do not put customer data in issues.
 
 Applies only where the `bd` CLI is installed (`command -v bd`) and this repo has a `.beads/` directory. If either is missing, ignore the beads instructions below and use your own task tracking.
