@@ -23,7 +23,7 @@ Build every change as if it will be audited against OWASP and against the contro
 - **Audit trail:** a change that writes sensitive data or settings must leave a record of who changed what and when.
 - **Dependencies:** keep `yarn.lock` committed and in sync (`yarn install --immutable`), prefer maintained packages, and treat new HIGH/CRITICAL advisories as blockers. If your change needs a dependency bump, put it in its own commit and mention it in the PR; do not upgrade unrelated packages.
 - **Keep this file current:** if your change makes a command, path, version or rule in this file wrong, fix the file in the same PR.
-- **Repo specifics:** Public npm package: never commit npm tokens (see `check_npm_token.yml`, `publish.yml`), customer project ids or consent strings, and never log consent payloads. `.beads/issues.jsonl` is tracked in this public repo, so do not put customer data in issues.
+- **Repo specifics:** Public npm package: never commit npm tokens (see `check_npm_token.yml`, `publish.yml`), customer project ids or consent strings, and never log consent payloads. The project id in `example-expo/src/App.tsx` and the client id recorded in `.beads/issues.jsonl` are existing demo/sandbox fixtures (not customer data), so leave them as they are; do not add new ones. `.beads/issues.jsonl` is tracked in this public repo, so do not put customer data in issues.
 
 Applies only where the `bd` CLI is installed (`command -v bd`) and this repo has a `.beads/` directory. If either is missing, ignore the beads instructions below and use your own task tracking.
 
