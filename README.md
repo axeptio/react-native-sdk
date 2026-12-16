@@ -287,7 +287,7 @@ AxeptioSdk.showConsentScreen();
 
 ## Sharing Consents with Other Web Views
 
-The SDK can share the user's consent with your website, in both directions. It works for both services, **brands** (`AxeptioService.brands`) and **publishers** (`AxeptioService.tcfPublishers`): the SDK appends the token and sends the consent proof whatever the service.
+The SDK can share the user's consent with your website, in both directions. It works for both services, **brands** (`AxeptioService.brands`) and **publishers** (`AxeptioService.tcfPublishers`): the SDK appends the token and sends the consent proof for either service.
 
 The consent travels as a token in the `axeptio_token` URL parameter. The Axeptio widget on your website reads it and restores the consent saved in the app, so the banner does not show again.
 
@@ -302,7 +302,7 @@ A consent is restored only when all of these hold:
 
 ### App to Web
 
-The SDK provides a helper function to append the `axeptio_token` query parameter to any URL. You can either use the current user token stored in the SDK or pass a custom token. `getAxeptioToken()` resolves to `null` while the SDK has no token. On iOS, the helper also adds the `clientId` and `cookiesVersion` parameters.
+The SDK provides a helper function to append the `axeptio_token` query parameter to any URL. You can either use the current user token stored in the SDK or pass a custom token. Check that `getAxeptioToken()` returned a token before you append it: the SDK has none until it gets one from the widget. On iOS, the helper also adds the `clientId` and `cookiesVersion` parameters.
 
 ```javascript
 const token = await AxeptioSDK.getAxeptioToken();
@@ -312,7 +312,8 @@ if (token) {
     token
   );
   // The resulting URL will be:
-  // https://myurl.com?axeptio_token=[token]
+  // Android: https://myurl.com?axeptio_token=[token]
+  // iOS:     https://myurl.com?clientId=[client_id]&cookiesVersion=[cookies_version]&axeptio_token=[token]
 }
 ```
 
