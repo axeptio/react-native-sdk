@@ -1,5 +1,7 @@
 # Agent Instructions
 
+Applies only where the `bd` CLI is installed (`command -v bd`) and this repo has a `.beads/` directory. If either is missing, ignore the beads instructions below and use your own task tracking.
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 ## Quick Reference
