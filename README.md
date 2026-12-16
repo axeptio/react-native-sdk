@@ -65,7 +65,7 @@ npm install --save @axeptio/react-native-sdk
 yarn add @axeptio/react-native-sdk
 ```
 
-This installs 2.4.0, the LTS version.
+This installs the latest published version, currently 2.4.0, the LTS version.
 
 #### Android Setup
 
