@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 - DO NOT WASTE TOKENS, be succinct and concise.
 - ASK FOR CLARIFICATION If you are uncertain of any of thing within the document.
 - NEVER skip pre-commit hooks
-- Test coverage target is 95%; it is not enforced by CI or jest (no `coverageThreshold`). Check `yarn test --coverage` manually.
+- Test code coverage MUST be at least 95%. CI reports coverage (`yarn test --coverage`) but does not fail below it (no `coverageThreshold`), so check it yourself.
 
 
 ## Security & compliance
