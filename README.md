@@ -56,16 +56,16 @@ To install the **Axeptio React Native SDK**, run one of the following commands:
 ###### Using npm:
 
 ```bash
-npm install --save @axeptio/react-native-sdk
+npm install --save @axeptio/react-native-sdk@2.4.0
 ```
 
 ###### Using yarn:
 
 ```bash
-yarn add @axeptio/react-native-sdk
+yarn add @axeptio/react-native-sdk@2.4.0
 ```
 
-This installs the latest published version, currently 2.4.0, the LTS version.
+This installs 2.4.0, the LTS version.
 
 #### Android Setup
 
