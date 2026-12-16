@@ -1,6 +1,7 @@
 <img src="https://github.com/user-attachments/assets/09c669ea-3187-4fc2-8763-c209d8f4cde4" width="600" height="300"/>
 
-> **⚠️ DEPRECATED**: This SDK is no longer maintained. Please use the [Axeptio Headless CMP Client](https://github.com/axeptio/headless-cmp-client) instead, which provides a React Native implementation. See the [React Native example](https://github.com/axeptio/headless-cmp-client/tree/main/examples/react-native) to get started.
+> **Status: LTS.** 2.4.0 is the long-term-support version of the React Native SDK: it works, but known bugs are not always fixed and it gets no new features. Versions older than 2.4.0 are deprecated: upgrade at least to 2.4.0.
+> The supported way to collect consent in a React Native app is the headless API: see the [React Native guide](https://github.com/axeptio/headless-cmp-client/blob/master/docs/guides/react-native.md) and the [React Native example](https://github.com/axeptio/headless-cmp-client/tree/master/examples/react-native).
 
 # Axeptio React Native SDK Integration
 
@@ -63,6 +64,8 @@ npm install --save @axeptio/react-native-sdk
 ```bash
 yarn add @axeptio/react-native-sdk
 ```
+
+This installs 2.4.0, the LTS version.
 
 #### Android Setup
 
