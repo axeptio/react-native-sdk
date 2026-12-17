@@ -93,6 +93,7 @@ allprojects {
 #### iOS Setup
 
 - We support **iOS versions >= 15**.
+- The React Native SDK embeds the **Axeptio iOS SDK 2.5.2 on React Native >= 0.75**, through Swift Package Manager (the `spm_dependency` helper of React Native). **Below React Native 0.75** it embeds the **iOS SDK 2.4.0** from CocoaPods trunk, which is deprecated: upgrade React Native to 0.75 or later to get 2.5.2.
 - Run the following command to install the dependencies:
 
 ```bash
