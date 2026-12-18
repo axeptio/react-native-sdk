@@ -8,19 +8,25 @@ const REQUIRE_LINE = `require Pod::Executable.execute_command('node', ['-p', 're
 const CALL_LINE = '    axeptio_embed_ios_sdk(installer)';
 
 function addAxeptioEmbedStep(contents) {
-  if (contents.includes('axeptio_embed_ios_sdk(installer)')) {
-    return contents;
-  }
-  const updated = contents.replace(
-    /^(\s*post_install do \|installer\|\n)/m,
-    `$1${CALL_LINE}\n`
-  );
-  if (updated === contents) {
-    throw new Error(
-      '@axeptio/react-native-sdk config plugin: could not find "post_install do |installer|" in ios/Podfile — the Axeptio iOS SDK embed step was not injected'
+  // Check the require and the call separately: a Podfile set up by hand may
+  // have one without the other.
+  let updated = contents;
+  if (!updated.includes('axeptio_embed_ios_sdk(installer)')) {
+    const withCall = updated.replace(
+      /^(\s*post_install do \|installer\|\n)/m,
+      `$1${CALL_LINE}\n`
     );
+    if (withCall === updated) {
+      throw new Error(
+        '@axeptio/react-native-sdk config plugin: could not find "post_install do |installer|" in ios/Podfile — the Axeptio iOS SDK embed step was not injected'
+      );
+    }
+    updated = withCall;
   }
-  return `${REQUIRE_LINE}\n${updated}`;
+  if (!updated.includes('@axeptio/react-native-sdk/ios/axeptio_ios_sdk.rb')) {
+    updated = `${REQUIRE_LINE}\n${updated}`;
+  }
+  return updated;
 }
 
 module.exports = { addAxeptioEmbedStep };

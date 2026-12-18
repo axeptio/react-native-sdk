@@ -36,6 +36,31 @@ describe('Expo config plugin Podfile edit (app.plugin.js)', () => {
     expect(addAxeptioEmbedStep(once)).toBe(once);
   });
 
+  it('adds the missing require when the Podfile already calls the step', () => {
+    const withCall = EXPO_PODFILE.replace(
+      'post_install do |installer|\n',
+      'post_install do |installer|\n    axeptio_embed_ios_sdk(installer)\n'
+    );
+    const podfile: string = addAxeptioEmbedStep(withCall);
+
+    expect(podfile.match(/axeptio_ios_sdk\.rb/g)).toHaveLength(1);
+    expect(podfile.match(/axeptio_embed_ios_sdk\(installer\)/g)).toHaveLength(
+      1
+    );
+  });
+
+  it('adds the missing call when the Podfile already requires the helper', () => {
+    const requireLine = addAxeptioEmbedStep(EXPO_PODFILE).split('\n')[0];
+    const podfile: string = addAxeptioEmbedStep(
+      `${requireLine}\n${EXPO_PODFILE}`
+    );
+
+    expect(podfile.match(/axeptio_ios_sdk\.rb/g)).toHaveLength(1);
+    expect(podfile.match(/axeptio_embed_ios_sdk\(installer\)/g)).toHaveLength(
+      1
+    );
+  });
+
   it('fails loudly when the Podfile has no post_install hook', () => {
     expect(() => addAxeptioEmbedStep("target 'App' do\nend\n")).toThrow(
       /post_install/
