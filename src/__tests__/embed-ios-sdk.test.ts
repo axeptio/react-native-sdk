@@ -56,16 +56,34 @@ describe('axeptio_embed_ios_sdk with an existing AxeptioSDK reference', () => {
     expect(result.saves).toBe(1);
   });
 
-  it('leaves a reference already pinned to 2.5.2 unchanged', () => {
+  it('leaves a linked product pinned to 2.5.2 unchanged', () => {
+    const result = run([
+      '--with-spm-helper',
+      '--existing-requirement',
+      '2.5.2',
+      '--linked',
+    ]);
+
+    expect(result.packages).toHaveLength(1);
+    expect(result.app).toEqual({
+      products: [{ product: 'AxeptioSDK', url: URL }],
+      linked: ['AxeptioSDK'],
+    });
+    expect(result.saves).toBe(0);
+  });
+
+  it('links an existing AxeptioSDK product that is not in the Frameworks phase', () => {
     const result = run([
       '--with-spm-helper',
       '--existing-requirement',
       '2.5.2',
     ]);
 
-    expect(result.packages).toHaveLength(1);
-    expect(result.app.products).toHaveLength(1);
-    expect(result.saves).toBe(0);
+    expect(result.app).toEqual({
+      products: [{ product: 'AxeptioSDK', url: URL }],
+      linked: ['AxeptioSDK'],
+    });
+    expect(result.saves).toBe(1);
   });
 
   it('fails when the app already uses an AxeptioSDK product from another package', () => {

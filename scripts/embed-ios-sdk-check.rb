@@ -76,6 +76,12 @@ if ARGV.include?("--existing-requirement")
   dep.package = ref
   dep.product_name = "AxeptioSDK"
   app.package_product_dependencies << dep
+  # --linked: the product is also in the app's Frameworks build phase.
+  if ARGV.include?("--linked")
+    file = Xcodeproj::Project::Object::PBXBuildFile.new
+    file.product_ref = dep
+    app.frameworks_build_phase.files << file
+  end
 end
 
 # --foreign-product: the app target uses an AxeptioSDK product of another package.

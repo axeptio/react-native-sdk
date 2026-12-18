@@ -45,7 +45,16 @@ def axeptio_embed_ios_sdk(installer)
       existing = target.package_product_dependencies.find { |d| d.product_name == AXEPTIO_IOS_SDK_SPM_PRODUCT }
       if existing
         url = existing.package.respond_to?(:repositoryURL) ? existing.package.repositoryURL : nil
-        next if url == AXEPTIO_IOS_SDK_SPM_URL
+        if url == AXEPTIO_IOS_SDK_SPM_URL
+          # A product that is not in the Frameworks phase is neither linked nor embedded.
+          unless target.frameworks_build_phase.files.any? { |f| f.product_ref == existing }
+            build_file = project.new(objects::PBXBuildFile)
+            build_file.product_ref = existing
+            target.frameworks_build_phase.files << build_file
+            changed = true
+          end
+          next
+        end
 
         raise "#{target.name} already uses the #{AXEPTIO_IOS_SDK_SPM_PRODUCT} product of #{url || 'a local package'}; " \
               "react-native-axeptio-sdk needs it from #{AXEPTIO_IOS_SDK_SPM_URL} #{AXEPTIO_IOS_SDK_SPM_VERSION}. " \
