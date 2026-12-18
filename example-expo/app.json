@@ -36,7 +36,7 @@
     },
     "plugins": [
       "./plugins/withAxeptioMaven",
-      "./plugins/withAxeptioIosSdk",
+      "@axeptio/react-native-sdk",
       "expo-dev-client",
       "expo-tracking-transparency",
       [

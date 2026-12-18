@@ -1,6 +1,4 @@
-const {
-  addAxeptioEmbedStep,
-} = require('../../example-expo/plugins/axeptioIosSdkPodfile');
+const { addAxeptioEmbedStep } = require('../../plugin/axeptioIosSdkPodfile');
 
 // Shape of the ios/Podfile that `expo prebuild` generates (Expo 57).
 const EXPO_PODFILE = `require File.join(File.dirname(\`node --print "require.resolve('react-native/package.json')"\`), "scripts/react_native_pods")
@@ -18,7 +16,7 @@ target 'AxeptioSdkExample' do
 end
 `;
 
-describe('withAxeptioIosSdk Podfile edit (Expo example)', () => {
+describe('Expo config plugin Podfile edit (app.plugin.js)', () => {
   it('requires the SDK helper and calls it first in post_install', () => {
     const podfile: string = addAxeptioEmbedStep(EXPO_PODFILE);
     const lines = podfile.split('\n');

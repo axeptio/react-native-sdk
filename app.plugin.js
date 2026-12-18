@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { withDangerousMod } = require('expo/config-plugins');
 
-const { addAxeptioEmbedStep } = require('./axeptioIosSdkPodfile');
+const { addAxeptioEmbedStep } = require('./plugin/axeptioIosSdkPodfile');
 
 function withAxeptioIosSdk(config) {
   return withDangerousMod(config, [

@@ -123,7 +123,15 @@ end
 
 Then run `pod install`. The step changes only app targets, is safe to run again, and does nothing on React Native < 0.75, where CocoaPods embeds the 2.4.0 pod itself. Instead of the Podfile step you can add the `AxeptioSDK` package product to your app target in Xcode (target > General > Frameworks, Libraries, and Embedded Content), but `pod install` does not keep that change if you regenerate the project.
 
-**Expo:** `expo prebuild` regenerates `ios/Podfile`, so apply the step with a config plugin. Copy [`example-expo/plugins/withAxeptioIosSdk.js`](example-expo/plugins/withAxeptioIosSdk.js) and [`axeptioIosSdkPodfile.js`](example-expo/plugins/axeptioIosSdkPodfile.js) into your app and add `"./plugins/withAxeptioIosSdk"` to `plugins` in `app.json`.
+**Expo:** `expo prebuild` regenerates `ios/Podfile`, so the SDK ships a config plugin that adds the step for you. Add it to `plugins` in `app.json`, then run `npx expo prebuild`:
+
+```json
+{
+  "expo": {
+    "plugins": ["@axeptio/react-native-sdk"]
+  }
+}
+```
 
 ##### Install the pods
 
