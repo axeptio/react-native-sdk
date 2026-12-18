@@ -93,8 +93,41 @@ allprojects {
 #### iOS Setup
 
 - We support **iOS versions >= 15**.
-- The React Native SDK embeds the **Axeptio iOS SDK 2.5.2 on React Native >= 0.75**, through Swift Package Manager (the `spm_dependency` helper of React Native). **Below React Native 0.75** it embeds the **iOS SDK 2.4.0** from CocoaPods trunk, which is deprecated: upgrade React Native to 0.75 or later to get 2.5.2.
-- Run the following command to install the dependencies:
+- The iOS SDK the React Native SDK embeds depends on your React Native version:
+
+| React Native | Axeptio iOS SDK | Comes from |
+| --- | --- | --- |
+| >= 0.75 | 2.5.2 | Swift Package Manager (React Native's `spm_dependency`) |
+| < 0.75 | 2.4.0 (deprecated) | CocoaPods trunk (`AxeptioIOSSDK` pod) |
+
+Upgrade React Native to 0.75 or later to get the iOS SDK 2.5.2.
+
+##### React Native >= 0.75: embed AxeptioSDK in your app
+
+The iOS SDK 2.5.2 is a dynamic framework from Swift Package Manager. With static pods (the React Native and Expo default) CocoaPods links it but does not embed it in your app. **Without the step below the app builds, then crashes at launch** with `dyld: Library not loaded: @rpath/AxeptioSDK.framework/AxeptioSDK`.
+
+Add two lines to `ios/Podfile`. The first loads the helper that ships with the SDK; the second adds `AxeptioSDK` to your app target, so Xcode links and embeds it:
+
+```ruby
+# At the top of ios/Podfile
+require Pod::Executable.execute_command('node', ['-p', 'require.resolve("@axeptio/react-native-sdk/ios/axeptio_ios_sdk.rb", {paths: [process.argv[1]]})', __dir__]).strip
+
+# In the existing post_install block
+post_install do |installer|
+  axeptio_embed_ios_sdk(installer)
+  react_native_post_install(
+    # ... keep your existing arguments
+  )
+end
+```
+
+Then run `pod install`. The step changes only app targets, is safe to run again, and does nothing on React Native < 0.75, where CocoaPods embeds the 2.4.0 pod itself. Instead of the Podfile step you can add the `AxeptioSDK` package product to your app target in Xcode (target > General > Frameworks, Libraries, and Embedded Content), but `pod install` does not keep that change if you regenerate the project.
+
+**Expo:** `expo prebuild` regenerates `ios/Podfile`, so apply the step with a config plugin. Copy [`example-expo/plugins/withAxeptioIosSdk.js`](example-expo/plugins/withAxeptioIosSdk.js) and [`axeptioIosSdkPodfile.js`](example-expo/plugins/axeptioIosSdkPodfile.js) into your app and add `"./plugins/withAxeptioIosSdk"` to `plugins` in `app.json`.
+
+##### Install the pods
+
+Run the following command to install the dependencies:
 
 ```bash
 npx pod-install

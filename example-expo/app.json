@@ -36,6 +36,7 @@
     },
     "plugins": [
       "./plugins/withAxeptioMaven",
+      "./plugins/withAxeptioIosSdk",
       "expo-dev-client",
       "expo-tracking-transparency",
       [
