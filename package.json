@@ -14,6 +14,8 @@
     "ios",
     "cpp",
     "*.podspec",
+    "app.plugin.js",
+    "plugin",
     "!ios/build",
     "!android/build",
     "!android/gradle",

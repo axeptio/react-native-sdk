@@ -75,11 +75,71 @@ jobs:
         # Raw xcodebuild output: xcbeautify's renderer interleaves and drops
         # the error detail needed to diagnose CI-only failures.
         run: |
+          # Release bundles the JS and skips the dev-client launcher, so the
+          # launch check below runs the real app without Metro.
           xcodebuild \
             -workspace AxeptioSdkExample.xcworkspace \
             -scheme AxeptioSdkExample \
-            -configuration Debug \
+            -configuration Release \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      # The Axeptio iOS SDK 2.5.2 comes from Swift Package Manager as a dynamic
+      # framework. With static pods the app must embed it (the
+      # withAxeptioIosSdk plugin's Podfile step), or it crashes at launch.
+      - name: Check AxeptioSDK.framework is embedded and the app launches
+        working-directory: example-expo/ios
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphonesimulator/AxeptioSdkExample.app
+          test -f "$APP/Frameworks/AxeptioSDK.framework/AxeptioSDK" \
+            || { echo "AxeptioSDK.framework is not embedded in $APP/Frameworks"; exit 1; }
+          plutil -p "$APP/Frameworks/AxeptioSDK.framework/Info.plist" | grep -i version || true
+
+          DEVICE=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+          crash_reports() { find ~/Library/Logs/DiagnosticReports -name 'AxeptioSdkExample-*' 2>/dev/null | wc -l; }
+          mkdir -p "$RUNNER_TEMP/launch"
+
+          echo "::group::With the embed step: the app must stay up"
+          # Detached launch: killing a --console-pty launch terminates the app.
+          xcrun simctl install "$DEVICE" "$APP"
+          BEFORE=$(crash_reports)
+          xcrun simctl launch "$DEVICE" com.axeptio.example
+          sleep 45
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/launch/with-embed-step.png"
+          if [ "$(crash_reports)" -gt "$BEFORE" ]; then
+            find ~/Library/Logs/DiagnosticReports -name 'AxeptioSdkExample-*' -exec cp {} "$RUNNER_TEMP/launch/" \;
+            echo "The app crashed with the embed step"; exit 1
+          fi
+          grep -q "UIKitApplication:com.axeptio.example" <<<"$(xcrun simctl spawn "$DEVICE" launchctl list)" \
+            || { echo "The app is not running 45 s after launch"; exit 1; }
+          xcrun simctl terminate "$DEVICE" com.axeptio.example
+          echo "::endgroup::"
+
+          echo "::group::Without the framework: the app must crash at launch (one launch)"
+          cp -R "$APP" "$RUNNER_TEMP/NoEmbed.app"
+          rm -rf "$RUNNER_TEMP/NoEmbed.app/Frameworks/AxeptioSDK.framework"
+          xcrun simctl uninstall "$DEVICE" com.axeptio.example
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/NoEmbed.app"
+          perl -e 'alarm shift; exec @ARGV' 30 \
+            xcrun simctl launch --console-pty "$DEVICE" com.axeptio.example \
+            > "$RUNNER_TEMP/launch/no-embed-console.log" 2>&1 || true
+          cat "$RUNNER_TEMP/launch/no-embed-console.log"
+          grep -q "Library not loaded: @rpath/AxeptioSDK.framework" "$RUNNER_TEMP/launch/no-embed-console.log" \
+            || { echo "Expected a dyld crash on AxeptioSDK.framework"; exit 1; }
+          echo "::endgroup::"
+
+      - name: Upload launch evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-launch-evidence
+          path: ${{ runner.temp }}/launch
+          if-no-files-found: ignore

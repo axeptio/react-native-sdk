@@ -65,6 +65,7 @@ The app is configured with test Ad Unit IDs from Google Mobile Ads. Update these
 - This example uses Expo Dev Client for native module support
 - The app requires prebuild or development builds to run native modules like Google Mobile Ads
 - App Tracking Transparency is iOS-specific and handled via expo-tracking-transparency
+- On iOS the app gets the Axeptio iOS SDK 2.5.2 from Swift Package Manager. The SDK's config plugin (`"@axeptio/react-native-sdk"` in `app.json` `plugins`) adds `axeptio_embed_ios_sdk(installer)` to the generated `ios/Podfile`, so `AxeptioSDK.framework` is embedded in the app. Without it the app crashes at launch (`dyld: Library not loaded`).
 
 ## Known Limitations
 
