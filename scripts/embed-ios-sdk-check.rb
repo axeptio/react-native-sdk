@@ -64,12 +64,42 @@ end
 app = target("App", "com.apple.product-type.application")
 ext = target("Widget", "com.apple.product-type.app-extension")
 project = FakeProject.new([app, ext])
+
+# --existing-requirement V: the user project already references the SDK URL,
+# pinned to exact version V, and the app target already uses its product.
+if ARGV.include?("--existing-requirement")
+  ref = Xcodeproj::Project::Object::XCRemoteSwiftPackageReference.new
+  ref.repositoryURL = "https://github.com/axeptio/axeptio-ios-sdk"
+  ref.requirement = { "kind" => "exactVersion", "version" => ARGV[ARGV.index("--existing-requirement") + 1] }
+  project.root_object.package_references << ref
+  dep = Xcodeproj::Project::Object::XCSwiftPackageProductDependency.new
+  dep.package = ref
+  dep.product_name = "AxeptioSDK"
+  app.package_product_dependencies << dep
+end
+
+# --foreign-product: the app target uses an AxeptioSDK product of another package.
+if ARGV.include?("--foreign-product")
+  other = Xcodeproj::Project::Object::XCRemoteSwiftPackageReference.new
+  other.repositoryURL = "https://example.com/fork/axeptio-ios-sdk"
+  other.requirement = { "kind" => "exactVersion", "version" => "9.9.9" }
+  project.root_object.package_references << other
+  dep = Xcodeproj::Project::Object::XCSwiftPackageProductDependency.new
+  dep.package = other
+  dep.product_name = "AxeptioSDK"
+  app.package_product_dependencies << dep
+end
 # Two aggregate targets can share one user project: it is changed once.
 installer = FakeInstaller.new([FakeAggregate.new(project), FakeAggregate.new(project)])
 
 runs = (ARGV[ARGV.index("--runs") + 1] if ARGV.include?("--runs")).to_i
 runs = 1 if runs < 1
-runs.times { axeptio_embed_ios_sdk(installer) }
+begin
+  runs.times { axeptio_embed_ios_sdk(installer) }
+rescue => e
+  puts JSON.generate("error" => e.message)
+  exit 0
+end
 
 describe = lambda do |t|
   {

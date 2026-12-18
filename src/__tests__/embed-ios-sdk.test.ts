@@ -40,3 +40,39 @@ describe('axeptio_embed_ios_sdk (Podfile post_install step)', () => {
     expect(result.saves).toBe(0);
   });
 });
+
+describe('axeptio_embed_ios_sdk with an existing AxeptioSDK reference', () => {
+  it('pins an existing reference to the SDK URL back to exact version 2.5.2', () => {
+    const result = run([
+      '--with-spm-helper',
+      '--existing-requirement',
+      '2.4.9',
+    ]);
+
+    expect(result.packages).toEqual([
+      { url: URL, requirement: { kind: 'exactVersion', version: '2.5.2' } },
+    ]);
+    expect(result.app.products).toEqual([{ product: 'AxeptioSDK', url: URL }]);
+    expect(result.saves).toBe(1);
+  });
+
+  it('leaves a reference already pinned to 2.5.2 unchanged', () => {
+    const result = run([
+      '--with-spm-helper',
+      '--existing-requirement',
+      '2.5.2',
+    ]);
+
+    expect(result.packages).toHaveLength(1);
+    expect(result.app.products).toHaveLength(1);
+    expect(result.saves).toBe(0);
+  });
+
+  it('fails when the app already uses an AxeptioSDK product from another package', () => {
+    const result = run(['--with-spm-helper', '--foreign-product']);
+
+    expect(result.error).toMatch(/AxeptioSDK/);
+    expect(result.error).toContain('https://example.com/fork/axeptio-ios-sdk');
+    expect(result.error).toContain(URL);
+  });
+});
